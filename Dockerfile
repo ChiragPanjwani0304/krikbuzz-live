@@ -7,4 +7,4 @@ RUN mvn -q package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
-CMD ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]
+CMD ["java", "-Djdk.tls.client.protocols=TLSv1.2", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]
