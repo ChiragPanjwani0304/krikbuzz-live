@@ -16,11 +16,13 @@ public class Simulator {
 
     private final JdbcClient jdbc;
     private final ApplicationEventPublisher events;
+    private final CommentaryService commentary;
     private final List<Ball> script = buildScript();
 
-    public Simulator(JdbcClient jdbc, ApplicationEventPublisher events) {
+    public Simulator(JdbcClient jdbc, ApplicationEventPublisher events, CommentaryService commentary) {
         this.jdbc = jdbc;
         this.events = events;
+        this.commentary = commentary;
     }
 
     @Scheduled(fixedRate = 2500)
@@ -30,16 +32,17 @@ public class Simulator {
         Ball s = script.get((int) (last % script.size()));
         Ball b = new Ball("ball", last + 1, (int) (last / script.size()) + 1, s.innings(),
                 s.over(), s.ball(), s.batter(), s.bowler(), s.runs(), s.extraType(),
-                s.extraRuns(), s.wicket(), null);
+                s.extraRuns(), s.wicket(), commentary.lineFor(s));
 
         jdbc.sql("""
                 insert into balls (match_id, seq, cycle, innings, over_no, ball_no, batter,
-                                   bowler, runs, extra_type, extra_runs, wicket)
-                values ('demo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                   bowler, runs, extra_type, extra_runs, wicket, commentary)
+                values ('demo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """).params(b.seq(), b.cycle(), b.innings(), b.over(), b.ball(), b.batter(),
-                        b.bowler(), b.runs(), b.extraType(), b.extraRuns(), b.wicket())
+                        b.bowler(), b.runs(), b.extraType(), b.extraRuns(), b.wicket(), b.commentary())
                 .update();
         events.publishEvent(b);
+        commentary.improve(b);
 
         if (b.seq() % 1000 == 0) {
             jdbc.sql("delete from balls where match_id = 'demo' and seq < ?")
