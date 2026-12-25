@@ -71,10 +71,20 @@ public class BallHub extends TextWebSocketHandler {
         }
     }
 
+    public synchronized void broadcast(String matchId, Object message) {
+        String text = json.writeValueAsString(message);
+        for (Client client : List.copyOf(clients.values())) {
+            if (client.matchId.equals(matchId)) push(client, text);
+        }
+    }
+
     private void send(Client client, Ball ball) {
         if (ball.seq() <= client.lastSeq) return;
         client.lastSeq = ball.seq();
-        String text = json.writeValueAsString(ball);
+        push(client, json.writeValueAsString(ball));
+    }
+
+    private void push(Client client, String text) {
         try {
             client.out.execute(() -> {
                 try {
