@@ -6,9 +6,9 @@ Live: https://krikbuzz-live-bc0q.onrender.com
 
 ## Test logins
 | Role | Email | Password |
-|---|---|---|
+|---|---|----------|
 | Fan | fan@test.com | fan12345 |
-| Admin | admin@krikbuzz.com | YOUR-DEMO-ADMIN-PASSWORD |
+| Admin | admin@krikbuzz.com | Demo@!17 |
 
 ## Stack
 Java 21, Spring Boot, PostgreSQL (Aiven), native WebSockets, React (Vite), Groq, Docker on Render.
