@@ -1,122 +1,59 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import useLiveMatch from './useLiveMatch'
 
-function App() {
-  const [count, setCount] = useState(0)
+const total = list => list.reduce((sum, b) => sum + b.runs + b.extraRuns, 0)
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function label(b) {
+  if (b.wicket) return 'W'
+  if (b.extraType === 'wide') return 'Wd'
+  if (b.extraType === 'noball') return 'Nb'
+  return b.runs
 }
 
-export default App
+export default function App() {
+  const { balls, status } = useLiveMatch()
+  const current = balls.at(-1)
+  const match = current ? balls.filter(b => b.cycle === current.cycle) : []
+  const innings = match.filter(b => b.innings === current?.innings)
+  const runs = total(innings)
+  const wickets = innings.filter(b => b.wicket).length
+  const legal = innings.filter(b => !b.extraType).length
+
+  return (
+    <main>
+      <header className="score">
+        <h1>Krikbuzz Live</h1>
+        <p role="status" className="status">
+          {status === 'live' && '● Live'}
+          {status === 'loading' && 'Loading match…'}
+          {status === 'reconnecting' && 'Reconnecting…'}
+          {status === 'error' && 'Cannot reach the server. Retrying…'}
+        </p>
+        {current && (
+          <div aria-live="polite">
+            <p className="runs">{runs}/{wickets}</p>
+            <p>
+              Innings {current.innings} · {Math.floor(legal / 6)}.{legal % 6} overs ·
+              Run rate {legal ? (runs * 6 / legal).toFixed(2) : '0.00'}
+            </p>
+            {current.innings === 2 && <p>Target {total(match.filter(b => b.innings === 1)) + 1}</p>}
+          </div>
+        )}
+      </header>
+
+      <section aria-label="Ball by ball">
+        {!current && status === 'live' && <p>Waiting for the first ball…</p>}
+        <ul>
+          {balls.slice(-30).reverse().map(b => (
+            <li key={b.seq}>
+              <span className={b.wicket ? 'badge out' : 'badge'}>{label(b)}</span>
+              <div>
+                <strong>{b.over - 1}.{b.ball}</strong> {b.batter}
+                <p>{b.commentary}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  )
+}
