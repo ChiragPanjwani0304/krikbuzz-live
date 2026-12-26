@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 export default function useLiveMatch() {
   const [balls, setBalls] = useState([])
+  const [chats, setChats] = useState([])
   const [status, setStatus] = useState('loading')
 
   useEffect(() => {
@@ -30,6 +31,10 @@ export default function useLiveMatch() {
       socket.onopen = () => setStatus('live')
       socket.onmessage = event => {
         const data = JSON.parse(event.data)
+        if (data.type === 'chat') {
+          setChats(previous => [...previous.slice(-49), data])
+          return
+        }
         if (data.type !== 'ball' || data.seq <= lastSeq) return
         lastSeq = data.seq
         setBalls(previous => [...previous.slice(-99), data])
@@ -49,5 +54,5 @@ export default function useLiveMatch() {
     }
   }, [])
 
-  return { balls, status }
+  return { balls, chats, status }
 }

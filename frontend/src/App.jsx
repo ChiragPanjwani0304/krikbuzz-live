@@ -2,6 +2,8 @@ import { useState } from 'react'
 import useLiveMatch from './useLiveMatch'
 import Login from './Login'
 import Predict from './Predict'
+import Chat from './Chat'
+import Ask from './Ask'
 
 const total = list => list.reduce((sum, b) => sum + b.runs + b.extraRuns, 0)
 
@@ -17,7 +19,7 @@ function savedSession() {
 }
 
 export default function App() {
-  const { balls, status } = useLiveMatch()
+  const { balls, chats, status } = useLiveMatch()
   const [tab, setTab] = useState('Feed')
   const [session, setSession] = useState(savedSession)
   const current = balls.at(-1)
@@ -55,7 +57,7 @@ export default function App() {
       </header>
 
       <nav>
-        {['Feed', 'Predict'].map(t => (
+        {['Feed', 'Predict', 'Chat', 'Ask'].map(t => (
           <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>
         ))}
         {session && <button onClick={() => save(null)}>Log out</button>}
@@ -81,6 +83,12 @@ export default function App() {
       {tab === 'Predict' && (session
         ? <Predict session={session} current={current} onExpire={() => save(null)} />
         : <Login onLogin={save} />)}
+              {tab === 'Chat' && <Chat session={session} live={chats} status={status}
+                onLogin={save} onExpire={() => save(null)} />}
+
+              {tab === 'Ask' && (session
+                ? <Ask session={session} onExpire={() => save(null)} />
+                : <Login onLogin={save} />)}
     </main>
   )
 }
