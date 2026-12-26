@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react'
 
+function savedBalls() {
+  try { return JSON.parse(localStorage.getItem('balls')) ?? [] } catch { return [] }
+}
 export default function useLiveMatch() {
-  const [balls, setBalls] = useState([])
+  const [balls, setBalls] = useState(savedBalls)
+
+  useEffect(() => {
+    try { localStorage.setItem('balls', JSON.stringify(balls)) } catch { /* storage full */ }
+  }, [balls])
   const [chats, setChats] = useState([])
   const [status, setStatus] = useState('loading')
 
@@ -16,6 +23,7 @@ export default function useLiveMatch() {
         if (!response.ok) throw new Error()
         const [match] = await response.json()
         if (stopped) return
+        setBalls([])
         lastSeq = Math.max(0, match.lastSeq - 80)
         connect()
       } catch {

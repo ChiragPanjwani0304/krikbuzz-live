@@ -42,7 +42,7 @@ export default function App() {
           {status === 'live' && '● Live'}
           {status === 'loading' && 'Loading match…'}
           {status === 'reconnecting' && 'Reconnecting…'}
-          {status === 'error' && 'Cannot reach the server. Retrying…'}
+          {status === 'error' && 'Offline. Showing the last saved score.'}
         </p>
         {current && (
           <div>
