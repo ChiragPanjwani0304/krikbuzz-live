@@ -12,3 +12,12 @@ ul { list-style: none; padding: 0; }
 li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #8884; }
 .badge { flex: 0 0 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #8883; font-weight: 700; }
 .out { background: #c62828; color: #fff; }
+
+nav { display: flex; gap: 8px; padding: 8px 16px; }
+button, input { min-height: 44px; font: inherit; border-radius: 8px; border: 1px solid #8886; padding: 0 12px; }
+button { cursor: pointer; }
+button[aria-pressed="true"] { background: #0b5d3b; color: #fff; }
+form { display: grid; gap: 12px; padding: 0 16px; }
+label { display: grid; gap: 4px; }
+.row { display: flex; gap: 8px; }
+.row button { flex: 1; }
